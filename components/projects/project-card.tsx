@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/types/project";
+import { BaseImage } from "@/components/ui/base-image";
 import { Card } from "@/components/ui/card";
 import { TagList } from "@/components/ui/tag-list";
 import { isExternalLink } from "@/lib/utils";
@@ -14,7 +14,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Card className="group flex h-full flex-col p-5 sm:p-6">
       <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-lg bg-bg-tertiary">
-        <Image
+        <BaseImage
           src={project.image}
           alt={project.name}
           fill

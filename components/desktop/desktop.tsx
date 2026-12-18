@@ -31,6 +31,7 @@ import { siteConfig } from "@/data/site";
 import { projects } from "@/data/projects";
 import { experience } from "@/data/experience";
 import { skillGroups } from "@/data/skills";
+import { BaseImage } from "@/components/ui/base-image";
 
 // ─────────────────────────────────────────────────────────────────────
 // Constants
@@ -66,7 +67,6 @@ interface WinState {
   isMinimized: boolean;
   isMaximized: boolean;
   isFocused: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any;
 }
 
@@ -83,9 +83,9 @@ interface DesktopIcon {
 // ─────────────────────────────────────────────────────────────────────
 function FileIconImg({ size = 32 }: { size?: number; className?: string }) {
   return (
-    <img
+    <BaseImage
       src="/file-icon.png"
-      alt="file"
+      alt=""
       width={size}
       height={size}
       style={{ imageRendering: "pixelated" }}
@@ -95,9 +95,9 @@ function FileIconImg({ size = 32 }: { size?: number; className?: string }) {
 
 function MoriconsIconImg({ size = 32 }: { size?: number; className?: string }) {
   return (
-    <img
+    <BaseImage
       src="/moricons-icon.png"
-      alt="work"
+      alt=""
       width={size}
       height={size}
       style={{ imageRendering: "pixelated" }}
@@ -107,9 +107,9 @@ function MoriconsIconImg({ size = 32 }: { size?: number; className?: string }) {
 
 function PdfIconImg({ size = 32 }: { size?: number; className?: string }) {
   return (
-    <img
+    <BaseImage
       src="/pdf-icon.png"
-      alt="pdf"
+      alt=""
       width={size}
       height={size}
       style={{ imageRendering: "pixelated" }}
@@ -119,9 +119,9 @@ function PdfIconImg({ size = 32 }: { size?: number; className?: string }) {
 
 function ExploreIconImg({ size = 32 }: { size?: number; className?: string }) {
   return (
-    <img
+    <BaseImage
       src="/explore-icon.png"
-      alt="contact"
+      alt=""
       width={size}
       height={size}
       style={{ imageRendering: "pixelated" }}
@@ -131,9 +131,9 @@ function ExploreIconImg({ size = 32 }: { size?: number; className?: string }) {
 
 function IexploreIconImg({ size = 32 }: { size?: number; className?: string }) {
   return (
-    <img
+    <BaseImage
       src="/iexplore-icon.png"
-      alt="stack"
+      alt=""
       width={size}
       height={size}
       style={{ imageRendering: "pixelated" }}
@@ -356,7 +356,7 @@ function TitleBarBtn({
   onClick,
   children,
 }: {
-  onClick: (e: React.MouseEvent) => void;
+  onClick: (_event: React.MouseEvent) => void;
   children: ReactNode;
 }) {
   return (
@@ -388,12 +388,12 @@ function Win98Window({
   children,
 }: {
   win: WinState;
-  onClose: (id: string) => void;
-  onFocus: (id: string) => void;
-  onMinimize: (id: string) => void;
-  onMaximize: (id: string) => void;
-  onMove: (id: string, x: number, y: number) => void;
-  onResize: (id: string, w: number, h: number) => void;
+  onClose: (_id: string) => void;
+  onFocus: (_id: string) => void;
+  onMinimize: (_id: string) => void;
+  onMaximize: (_id: string) => void;
+  onMove: (_id: string, _x: number, _y: number) => void;
+  onResize: (_id: string, _w: number, _h: number) => void;
   isMobile: boolean;
   children: ReactNode;
 }) {
@@ -692,7 +692,7 @@ function ProfileContent() {
 function WorkContent({
   onOpenProject,
 }: {
-  onOpenProject: (project: (typeof projects)[number]) => void;
+  onOpenProject: (_project: (typeof projects)[number]) => void;
 }) {
   return (
     <div className="space-y-3">
@@ -1107,7 +1107,6 @@ export default function Desktop() {
   );
 
   const openWindow = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (type: WinType, data?: any) => {
       setStartMenuOpen(false);
       // For project-detail, always open a new window (multiple allowed)

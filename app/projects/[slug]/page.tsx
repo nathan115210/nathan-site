@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { projects } from "@/data/projects";
 import { createMetadata } from "@/lib/seo";
@@ -6,6 +5,7 @@ import { getProjectBySlug } from "@/lib/project-utils";
 import { PageContainer } from "@/components/layout/page-container";
 import { ProjectHero } from "@/components/projects/project-hero";
 import { CaseStudySection } from "@/components/projects/case-study-section";
+import { BaseImage } from "@/components/ui/base-image";
 import { Card } from "@/components/ui/card";
 
 export function generateStaticParams() {
@@ -52,7 +52,7 @@ export default async function ProjectDetailPage({
         <ProjectHero project={project} />
         <div className="mt-10 overflow-hidden rounded-xl border border-text-primary/10 bg-bg-secondary">
           <div className="relative aspect-[16/9] bg-bg-secondary">
-            <Image
+            <BaseImage
               src={project.image}
               alt={project.name}
               fill
