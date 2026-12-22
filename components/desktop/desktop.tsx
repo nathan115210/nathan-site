@@ -1058,6 +1058,17 @@ function StartMenuItem({
 // ─────────────────────────────────────────────────────────────────────
 // Main Desktop component
 // ─────────────────────────────────────────────────────────────────────
+// React's delegated touchstart listener is passive. Cancel the native event
+// directly on shortcuts so Safari cannot start a callout or synthesize a click.
+function preventIconTouchDefault(element: HTMLButtonElement | null) {
+  if (!element) return;
+  const preventDefault = (event: TouchEvent) => {
+    if (event.cancelable) event.preventDefault();
+  };
+  element.addEventListener("touchstart", preventDefault, { passive: false });
+  return () => element.removeEventListener("touchstart", preventDefault);
+}
+
 export default function Desktop() {
   const [bootDone, setBootDone] = useState(false);
   const [windows, setWindows] = useState<WinState[]>([]);
@@ -1067,6 +1078,9 @@ export default function Desktop() {
   const [startMenuOpen, setStartMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const startMenuRef = useRef<HTMLDivElement>(null);
+  const iconGestureCleanup = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => iconGestureCleanup.current?.(), []);
 
   // Clock
   useEffect(() => {
@@ -1186,7 +1200,9 @@ export default function Desktop() {
     iconId: string,
     clientX: number,
     clientY: number,
+    input: "mouse" | "touch",
   ) => {
+    iconGestureCleanup.current?.();
     const startX = clientX;
     const startY = clientY;
     const iconStart = icons.find((ic) => ic.id === iconId);
@@ -1209,20 +1225,31 @@ export default function Desktop() {
 
     const onMouse = (e: MouseEvent) => onMove(e.clientX, e.clientY);
     const onTouch = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
       if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
     };
-    const onUp = () => {
+    const cleanup = () => {
       document.removeEventListener("mousemove", onMouse);
       document.removeEventListener("mouseup", onUp);
       document.removeEventListener("touchmove", onTouch);
       document.removeEventListener("touchend", onUp);
+      document.removeEventListener("touchcancel", cleanup);
+      iconGestureCleanup.current = null;
+    };
+    const onUp = () => {
+      cleanup();
       if (!hasMoved) openWindow(iconId as WinType);
     };
 
-    document.addEventListener("mousemove", onMouse);
-    document.addEventListener("mouseup", onUp);
-    document.addEventListener("touchmove", onTouch, { passive: false });
-    document.addEventListener("touchend", onUp);
+    iconGestureCleanup.current = cleanup;
+    if (input === "mouse") {
+      document.addEventListener("mousemove", onMouse);
+      document.addEventListener("mouseup", onUp);
+    } else {
+      document.addEventListener("touchmove", onTouch, { passive: false });
+      document.addEventListener("touchend", onUp);
+      document.addEventListener("touchcancel", cleanup);
+    }
   };
 
   const renderWindowContent = (win: WinState) => {
@@ -1283,16 +1310,28 @@ export default function Desktop() {
           <button
             key={icon.id}
             type="button"
-            style={{ position: "absolute", left: icon.x, top: icon.y }}
+            ref={preventIconTouchDefault}
+            style={{
+              position: "absolute",
+              left: icon.x,
+              top: icon.y,
+              touchAction: "none",
+              WebkitTouchCallout: "none",
+              WebkitUserSelect: "none",
+              userSelect: "none",
+            }}
             className="w-24 flex flex-col items-center group active:opacity-70 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            onContextMenu={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
             onClick={(e) => {
               // Pointer and touch activation are handled by the drag gesture.
               // Native keyboard/assistive-technology activation has no click count.
               if (e.detail === 0) openWindow(icon.id as WinType);
             }}
             onMouseDown={(e) => {
+              if (e.button !== 0) return;
               e.preventDefault();
-              handleIconInteraction(icon.id, e.clientX, e.clientY);
+              handleIconInteraction(icon.id, e.clientX, e.clientY, "mouse");
             }}
             onTouchStart={(e) => {
               if (e.touches[0])
@@ -1300,6 +1339,7 @@ export default function Desktop() {
                   icon.id,
                   e.touches[0].clientX,
                   e.touches[0].clientY,
+                  "touch",
                 );
             }}
           >
