@@ -20,7 +20,6 @@ import {
   Mail,
   Monitor,
   ChevronRight,
-  Download,
   ExternalLink,
   Send,
   MapPin,
@@ -323,6 +322,32 @@ function BootSequence({ onComplete }: { onComplete: () => void }) {
 // ─────────────────────────────────────────────────────────────────────
 // Win98 helper: classic 3-D border button
 // ─────────────────────────────────────────────────────────────────────
+const win98ButtonStyles = `px-4 py-1 active:translate-x-px active:translate-y-px transition-none
+  border-t-2 border-l-2 border-t-white border-l-white
+  border-r-2 border-b-2 border-r-[#808080] border-b-[#808080]
+  bg-[#c0c0c0] text-black shadow-[1px_1px_0px_0px_#000000]
+  hover:bg-[#d0d0d0] text-xs cursor-default select-none`;
+
+function LinkedInProfileLink({
+  primary = false,
+  className = "",
+}: {
+  primary?: boolean;
+  className?: string;
+}) {
+  return (
+    <a
+      href={siteConfig.linkedinUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={`${win98ButtonStyles} inline-flex max-w-full items-center gap-1.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#000080] min-h-11 sm:min-h-0 ${primary ? "font-bold" : ""} ${className}`}
+    >
+      <Linkedin size={12} aria-hidden="true" className="shrink-0" />
+      <span className="min-w-0 break-words">VIEW_LINKEDIN_PROFILE</span>
+    </a>
+  );
+}
+
 function Win98Button({
   children,
   onClick,
@@ -337,11 +362,7 @@ function Win98Button({
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-1 active:translate-x-px active:translate-y-px transition-none
-        border-t-2 border-l-2 border-t-white border-l-white
-        border-r-2 border-b-2 border-r-[#808080] border-b-[#808080]
-        bg-[#c0c0c0] text-black shadow-[1px_1px_0px_0px_#000000]
-        hover:bg-[#d0d0d0] text-xs cursor-default select-none ${primary ? "font-bold" : ""} ${className}`}
+      className={`${win98ButtonStyles} ${primary ? "font-bold" : ""} ${className}`}
       type="button"
     >
       {children}
@@ -622,12 +643,7 @@ function ProfileContent() {
             workflows with Claude.
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
-            <Win98Button
-              primary
-              onClick={() => window.open(siteConfig.resumeUrl, "_blank")}
-            >
-              DOWNLOAD_CV
-            </Win98Button>
+            <LinkedInProfileLink primary />
             <Win98Button
               onClick={() => window.open(`mailto:${siteConfig.email}`)}
             >
@@ -850,11 +866,7 @@ function CVContent() {
         ))}
 
         <div className="mt-4 pt-3 border-t border-gray-300">
-          <a href={siteConfig.resumeUrl} target="_blank" rel="noreferrer">
-            <Win98Button className="flex items-center gap-1.5 text-[10px] font-sans">
-              <Download size={10} /> DOWNLOAD_FULL_CV
-            </Win98Button>
-          </a>
+          <LinkedInProfileLink className="text-[10px] font-sans" />
         </div>
       </div>
     </div>
@@ -1268,10 +1280,16 @@ export default function Desktop() {
       <main className="flex-1 relative overflow-hidden">
         {/* Desktop icons */}
         {icons.map((icon) => (
-          <div
+          <button
             key={icon.id}
+            type="button"
             style={{ position: "absolute", left: icon.x, top: icon.y }}
-            className="w-24 flex flex-col items-center group active:opacity-70 transition-opacity"
+            className="w-24 flex flex-col items-center group active:opacity-70 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            onClick={(e) => {
+              // Pointer and touch activation are handled by the drag gesture.
+              // Native keyboard/assistive-technology activation has no click count.
+              if (e.detail === 0) openWindow(icon.id as WinType);
+            }}
             onMouseDown={(e) => {
               e.preventDefault();
               handleIconInteraction(icon.id, e.clientX, e.clientY);
@@ -1285,13 +1303,13 @@ export default function Desktop() {
                 );
             }}
           >
-            <div className="p-2 mb-1 group-focus-within:bg-[#000080]/20 rounded">
+            <span className="block p-2 mb-1 group-focus-within:bg-[#000080]/20 rounded">
               <icon.Icon size={48} className="text-white drop-shadow" />
-            </div>
+            </span>
             <span className="text-xs text-white drop-shadow-md px-1 text-center leading-tight bg-black/5 rounded-sm">
               {icon.label}
             </span>
-          </div>
+          </button>
         ))}
 
         {/* Windows */}
