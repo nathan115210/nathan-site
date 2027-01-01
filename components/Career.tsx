@@ -14,7 +14,7 @@ export function Career() {
           <div className="flex gap-2 items-start text-neutral-700 dark:text-neutral-300 text-sm">
             &#x270c;{" "}
             <div>
-              Develop and maintenance the Nordea's responsive hybrid (web and
+              Develop and maintenance the Nordea&apos;s responsive hybrid (web and
               mobile) application, impacting millions of users across four
               Nordic countries.
             </div>
@@ -208,7 +208,7 @@ export function Career() {
       content: (
         <div>
           <p className="text-neutral-800 dark:text-neutral-200 text-xs md:text-sm font-normal mb-4">
-            Collaborated closely with XoomPoint OY's sales and marketing
+            Collaborated closely with XoomPoint OY&apos;s sales and marketing
             department on WordPress website development projects.
           </p>
         </div>
